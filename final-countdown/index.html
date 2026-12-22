@@ -34,7 +34,7 @@ h1{font-size:clamp(2.6rem,9vw,6rem);font-weight:800;letter-spacing:-.04em;line-h
 .fill{height:100%;background:repeating-linear-gradient(45deg,var(--gold) 0 12px,#c9a43a 12px 24px);animation:slide 1.2s linear infinite;background-size:34px 34px}
 @keyframes slide{to{background-position:34px 0}}
 .bar p{margin-top:.6rem;font-size:.95rem;color:var(--muted);text-align:center}
-section.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1.25rem;margin-top:4rem}
+section.notes{max-width:28rem;margin:4rem auto 0}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1.4rem}
 .card h2{font-size:1.05rem;margin-bottom:.6rem}
 .card ul{list-style:none}
@@ -75,8 +75,6 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:3rem 0 1rem
 </section>
 
 <section class="notes">
-  <div class="card"><h2 data-t="relTitle"></h2><ul data-list="rel"></ul></div>
-  <div class="card"><h2 data-t="bugTitle"></h2><ul data-list="bugs"></ul></div>
   <div class="card"><h2 data-t="factTitle"></h2><ul id="facts"></ul></div>
 </section>
 
@@ -98,10 +96,6 @@ const T = {
     target: "Release date: 20 July 2027. No rollbacks available.",
     from: "v5.0 (2017)", to: "v6.0 (2027)",
     pct: p => `Upgrade ${p}% complete. Please do not turn off your device.`,
-    relTitle: "Release notes v6.0",
-    rel: ["<b>New:</b> Reading glasses deployed automatically", "<b>New:</b> Built-in weather forecast check every morning", "<b>Improved:</b> Stories from 1992 now told in full length", "<b>Improved:</b> Running pace measured in joy, not min/km", "<b>Removed:</b> Support for staying up past midnight"],
-    bugTitle: "Known issues",
-    bugs: ["Knees emit sounds on startup", "Names drop out of cache, faces persist", "\u201CWhere did I put my keys?\u201D runs in a loop", "Enters room, forgets why", "Fixed in v6.1: Nothing. It's a feature."],
     factTitle: "Uptime so far",
     facts: (d, h, b) => [`<b>${d}</b> days of uptime without a reboot`, `<b>${h}</b> hours of software experience, roughly`, `<b>${b}</b> heartbeats (rough estimate)`, `<b>1</b> Stanford MSc, still under warranty`],
     status: ["[INFO] Preparing data migration to v6.0…", "[WARN] Reading glasses not found. Try your forehead.", "[INFO] Clearing cache: what was his name again?", "[OK] Football: still supported, knees permitting", "[INFO] Running regression tests on jokes from 1987…", "[WARN] Music is too loud. Reported to the young people."],
@@ -117,7 +111,6 @@ const pad = n => String(n).padStart(2, "0");
 function render() {
   const t = T[lang];
   document.querySelectorAll("[data-t]").forEach(el => { const v = t[el.dataset.t]; if (typeof v === "string") el.textContent = v; });
-  document.querySelectorAll("[data-list]").forEach(ul => ul.innerHTML = t[ul.dataset.list].map(x => `<li>${x}</li>`).join(""));
   document.getElementById("status").textContent = t.status[statusIdx];
   tick();
 }
