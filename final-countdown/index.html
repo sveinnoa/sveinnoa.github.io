@@ -42,10 +42,6 @@ section.notes{max-width:28rem;margin:4rem auto 0;display:grid;gap:1.25rem}
 .joke small{display:block;margin-top:.9rem;color:var(--muted);font-size:.8rem}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1.4rem}
 .card h2{font-size:1.05rem;margin-bottom:.6rem}
-.card ul{list-style:none}
-.card li{padding:.3rem 0;border-top:1px solid var(--line);font-size:.95rem}
-.card li:first-child{border-top:0}
-.card li b{color:var(--gold);font-weight:500}
 .status{font-family:ui-monospace,Menlo,monospace;font-size:.85rem;color:var(--fjord);margin-top:4rem;text-align:center;min-height:1.5em}
 .done .days{animation:pulse 1s ease-in-out infinite alternate}
 @keyframes pulse{to{transform:scale(1.05)}}
@@ -87,7 +83,6 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:3rem 0 1rem
     <p id="joke-a" hidden></p>
     <small>A fresh one every day at midnight. Groaning is mandatory.</small>
   </div>
-  <div class="card"><h2 data-t="factTitle"></h2><ul id="facts"></ul></div>
 </section>
 
 <p class="status" id="status"></p>
@@ -96,7 +91,6 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:3rem 0 1rem
 </div>
 
 <script>
-const BIRTH = new Date(1967, 6, 20);   // local time
 const TARGET = new Date(2027, 6, 20);
 const FIFTY = new Date(2017, 6, 20);
 
@@ -108,8 +102,6 @@ const T = {
     target: "Release date: 20 July 2027. No rollbacks available.",
     from: "v5.0 (2017)", to: "v6.0 (2027)",
     pct: p => `Upgrade ${p}% complete. Please do not turn off your device.`,
-    factTitle: "Uptime so far",
-    facts: (d, h, b) => [`<b>${d}</b> days of uptime without a reboot`, `<b>${h}</b> hours of software experience, roughly`, `<b>${b}</b> heartbeats (rough estimate)`, `<b>1</b> Stanford MSc, still under warranty`],
     status: ["[INFO] Preparing data migration to v6.0…", "[WARN] Reading glasses not found. Try your forehead.", "[INFO] Clearing cache: what was his name again?", "[OK] Football: still supported, knees permitting", "[INFO] Running regression tests on jokes from 1987…", "[WARN] Music is too loud. Reported to the young people."],
     footer: "No earlier versions were harmed in the making of this page."
   }
@@ -234,8 +226,6 @@ function tick() {
   document.getElementById("fill").style.width = p + "%";
   document.getElementById("track").setAttribute("aria-valuenow", Math.round(p));
   document.getElementById("pct").textContent = t.pct(p.toFixed(4));
-  const lived = Math.floor((now - BIRTH) / 864e5);
-  document.getElementById("facts").innerHTML = t.facts(fmt(lived), fmt(Math.floor((now - new Date(1992, 0, 1)) / 36e5 * 0.25)), fmt(Math.floor((now - BIRTH) / 6e4 * 70))).map(x => `<li>${x}</li>`).join("");
 }
 
 let jokeDay = -1;
