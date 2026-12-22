@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="is">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Final Countdown</title>
-<meta name="description" content="Niðurtalning að sextugsafmæli Sveins. Útgáfa 6.0 er á leiðinni.">
+<meta name="description" content="Countdown to Sveinn turning 60. Version 6.0 is coming.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23B8931E'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='15' text-anchor='middle' fill='%231E2427'%3E60%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,9 +17,6 @@ a{color:var(--fjord)}
 .wrap{max-width:60rem;margin:0 auto;padding:1.5rem}
 header{display:flex;justify-content:space-between;align-items:center}
 header a.home{color:var(--muted);text-decoration:none;font-weight:700}
-.lang button{background:none;border:1px solid var(--line);color:var(--muted);font:inherit;font-size:.85rem;padding:.3rem .7rem;cursor:pointer}
-.lang button:first-child{border-radius:6px 0 0 6px}.lang button:last-child{border-radius:0 6px 6px 0;border-left:0}
-.lang button[aria-pressed=true]{background:var(--gold);color:#1E2427;border-color:var(--gold)}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .hero{text-align:center;padding:4rem 0 2rem}
 .kicker{color:var(--gold);letter-spacing:.2em;text-transform:uppercase;font-size:.85rem;font-weight:700}
@@ -55,10 +52,6 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:3rem 0 1rem
 <div class="wrap">
 <header>
   <a class="home" href="/">← sveinnarnorsson.com</a>
-  <div class="lang" role="group" aria-label="Language">
-    <button type="button" data-lang="is" aria-pressed="true">Íslenska</button>
-    <button type="button" data-lang="en" aria-pressed="false">English</button>
-  </div>
 </header>
 
 <main>
@@ -98,22 +91,6 @@ const TARGET = new Date(2027, 6, 20);
 const FIFTY = new Date(2017, 6, 20);
 
 const T = {
-  is: {
-    kicker: "Útgáfa 6.0 er á leiðinni",
-    day1: "dagur til stefnu", dayN: "dagar til stefnu", done: "Til hamingju! Útgáfa 6.0 er komin í loftið 🎉",
-    hours: "klst.", minutes: "mín.", seconds: "sek.",
-    target: "Útgáfudagur: 20. júlí 2027. Engin frestun í boði.",
-    from: "v5.0 (2017)", to: "v6.0 (2027)",
-    pct: p => `Uppfærslan er ${p} % komin. Ekki slökkva á tækinu.`,
-    relTitle: "Útgáfunótur v6.0",
-    rel: ["<b>Nýtt:</b> Lesgleraugu sett upp sjálfkrafa", "<b>Nýtt:</b> Innbyggð skoðun á veðurspá alla morgna", "<b>Bætt:</b> Sögur frá 1992 sagðar í fullri lengd", "<b>Bætt:</b> Hlaupahraði mældur í „ánægju“ frekar en mín/km", "<b>Fjarlægt:</b> Stuðningur við að vaka eftir miðnætti"],
-    bugTitle: "Þekktar villur",
-    bugs: ["Hné gefa frá sér hljóð við ræsingu", "Nöfn hverfa úr minni, andlit varðveitast", "„Hvar setti ég lyklana?“ keyrir í lykkju", "Fer inn í herbergi og gleymir hvers vegna", "Lagað í v6.1: Ekkert. Þetta er eiginleiki."],
-    factTitle: "Tölfræði hingað til",
-    facts: (d, h, b) => [`<b>${d}</b> dagar í keyrslu án endurræsingar`, `<b>${h}</b> klukkustundir af hugbúnaðarreynslu, u.þ.b.`, `<b>${b}</b> hjartslættir (gróflega áætlað)`, `<b>1</b> MSc frá Stanford, ennþá í ábyrgð`],
-    status: ["[INFO] Undirbý flutning gagna yfir í v6.0…", "[WARN] Lesgleraugu fundust ekki. Reyndu á enninu.", "[INFO] Hreinsa skyndiminni: Hvað hét hann aftur?", "[OK] Fótbolti: Enn studdur, með fyrirvara um hné", "[INFO] Keyri afturvirkt próf á brandara frá 1987…", "[WARN] Tónlist er orðin of há. Tilkynnt til unga fólksins."],
-    footer: "Engin eldri útgáfa var skemmd við gerð þessarar síðu."
-  },
   en: {
     kicker: "Version 6.0 is coming",
     day1: "day to go", dayN: "days to go", done: "Congratulations! Version 6.0 is live 🎉",
@@ -132,17 +109,15 @@ const T = {
   }
 };
 
-let lang = localStorage.getItem("fc-lang") || ((navigator.language || "").startsWith("is") ? "is" : "en");
+const lang = "en";
 let statusIdx = 0;
-const fmt = n => String(n).replace(/\B(?=(\d{3})+$)/g, lang === "is" ? "." : ",");
+const fmt = n => String(n).replace(/\B(?=(\d{3})+$)/g, ",");
 const pad = n => String(n).padStart(2, "0");
 
 function render() {
   const t = T[lang];
-  document.documentElement.lang = lang;
   document.querySelectorAll("[data-t]").forEach(el => { const v = t[el.dataset.t]; if (typeof v === "string") el.textContent = v; });
   document.querySelectorAll("[data-list]").forEach(ul => ul.innerHTML = t[ul.dataset.list].map(x => `<li>${x}</li>`).join(""));
-  document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
   document.getElementById("status").textContent = t.status[statusIdx];
   tick();
 }
@@ -169,14 +144,11 @@ function tick() {
   const p = Math.min(100, Math.max(0, (now - FIFTY) / (TARGET - FIFTY) * 100));
   document.getElementById("fill").style.width = p + "%";
   document.getElementById("track").setAttribute("aria-valuenow", Math.round(p));
-  document.getElementById("pct").textContent = t.pct(p.toFixed(4).replace(".", lang === "is" ? "," : "."));
+  document.getElementById("pct").textContent = t.pct(p.toFixed(4));
   const lived = Math.floor((now - BIRTH) / 864e5);
   document.getElementById("facts").innerHTML = t.facts(fmt(lived), fmt(Math.floor((now - new Date(1992, 0, 1)) / 36e5 * 0.25)), fmt(Math.floor((now - BIRTH) / 6e4 * 70))).map(x => `<li>${x}</li>`).join("");
 }
 
-document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => {
-  lang = b.dataset.lang; localStorage.setItem("fc-lang", lang); render();
-}));
 setInterval(tick, 1000);
 setInterval(() => { statusIdx = (statusIdx + 1) % T[lang].status.length; document.getElementById("status").textContent = T[lang].status[statusIdx]; }, 4000);
 render();
