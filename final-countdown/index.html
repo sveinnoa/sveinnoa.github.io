@@ -77,11 +77,11 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:3rem 0 1rem
 
 <section class="notes">
   <div class="card joke">
-    <h2>Dad joke of the day</h2>
+    <h2>Dad joke</h2>
     <p id="joke-q"></p>
     <button type="button" id="joke-btn">Tell me</button>
     <p id="joke-a" hidden></p>
-    <small>A fresh one every day at midnight. Groaning is mandatory.</small>
+    <small>A fresh one every visit. Groaning is mandatory.</small>
   </div>
 </section>
 
@@ -362,23 +362,20 @@ function tick() {
   document.getElementById("pct").textContent = t.pct(p.toFixed(4));
 }
 
-let jokeDay = -1;
 function showJoke() {
-  const now = new Date();
-  const day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5);
-  if (day === jokeDay) return;
-  jokeDay = day;
-  const [q, a] = JOKES[day % JOKES.length];
+  // A random joke on every visit, never the same one twice in a row.
+  const last = Number(localStorage.getItem("fc-joke"));
+  let i;
+  do { i = Math.floor(Math.random() * JOKES.length); } while (JOKES.length > 1 && i === last);
+  localStorage.setItem("fc-joke", i);
+  const [q, a] = JOKES[i];
   document.getElementById("joke-q").textContent = q;
   document.getElementById("joke-a").textContent = a;
-  document.getElementById("joke-a").hidden = true;
-  document.getElementById("joke-btn").hidden = false;
 }
 document.getElementById("joke-btn").addEventListener("click", e => {
   e.target.hidden = true; document.getElementById("joke-a").hidden = false;
 });
 showJoke();
-setInterval(showJoke, 60000);
 setInterval(tick, 1000);
 setInterval(() => { statusIdx = (statusIdx + 1) % T[lang].status.length; document.getElementById("status").textContent = T[lang].status[statusIdx]; }, 4000);
 render();
