@@ -5,7 +5,7 @@ Personal site. Plain static HTML, no build step.
 - `index.html` – home page
 - `training-plan/index.html` – VO₂ max training plan
 - `warsaw2026/index.html` – .NET DeveloperDays programme with personal agendas (not linked from the home page)
-- `final-countdown/index.html` – countdown to turning 60 (not linked from the home page)
+- `final-countdown/index.html` – countdown to turning 60, linked from "On the side" on the home page
 - `CNAME` – custom domain
 
 Pushing to `main` runs `.github/workflows/deploy.yml`, which copies these files to the `gh-pages` branch that GitHub Pages serves.
