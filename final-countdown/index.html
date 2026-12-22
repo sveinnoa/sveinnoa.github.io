@@ -34,13 +34,14 @@ h1{font-size:clamp(2.6rem,9vw,6rem);font-weight:800;letter-spacing:-.04em;line-h
 .fill{height:100%;background:repeating-linear-gradient(45deg,var(--gold) 0 12px,#c9a43a 12px 24px);animation:slide 1.2s linear infinite;background-size:34px 34px}
 @keyframes slide{to{background-position:34px 0}}
 .bar p{margin-top:.6rem;font-size:.95rem;color:var(--muted);text-align:center}
-section.notes{max-width:28rem;margin:4rem auto 0}
+section.notes{max-width:28rem;margin:4rem auto 0;display:grid;gap:1.25rem}
+.joke{border-color:var(--gold)}
+.joke p{font-size:1.1rem}
+#joke-a{color:var(--gold);font-weight:700;margin-top:.6rem}
+#joke-btn{margin-top:.8rem;background:var(--gold);color:#1E2427;border:0;border-radius:6px;font:inherit;font-weight:700;padding:.4rem .9rem;cursor:pointer}
+.joke small{display:block;margin-top:.9rem;color:var(--muted);font-size:.8rem}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1.4rem}
 .card h2{font-size:1.05rem;margin-bottom:.6rem}
-.card ul{list-style:none}
-.card li{padding:.3rem 0;border-top:1px solid var(--line);font-size:.95rem}
-.card li:first-child{border-top:0}
-.card li b{color:var(--gold);font-weight:500}
 .status{font-family:ui-monospace,Menlo,monospace;font-size:.85rem;color:var(--fjord);margin-top:4rem;text-align:center;min-height:1.5em}
 .done .days{animation:pulse 1s ease-in-out infinite alternate}
 @keyframes pulse{to{transform:scale(1.05)}}
@@ -75,7 +76,13 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:3rem 0 1rem
 </section>
 
 <section class="notes">
-  <div class="card"><h2 data-t="factTitle"></h2><ul id="facts"></ul></div>
+  <div class="card joke">
+    <h2>Dad joke of the day</h2>
+    <p id="joke-q"></p>
+    <button type="button" id="joke-btn">Tell me</button>
+    <p id="joke-a" hidden></p>
+    <small>A fresh one every day at midnight. Groaning is mandatory.</small>
+  </div>
 </section>
 
 <p class="status" id="status"></p>
@@ -84,7 +91,6 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:3rem 0 1rem
 </div>
 
 <script>
-const BIRTH = new Date(1967, 6, 20);   // local time
 const TARGET = new Date(2027, 6, 20);
 const FIFTY = new Date(2017, 6, 20);
 
@@ -96,12 +102,94 @@ const T = {
     target: "Release date: 20 July 2027. No rollbacks available.",
     from: "v5.0 (2017)", to: "v6.0 (2027)",
     pct: p => `Upgrade ${p}% complete. Please do not turn off your device.`,
-    factTitle: "Uptime so far",
-    facts: (d, h, b) => [`<b>${d}</b> days of uptime without a reboot`, `<b>${h}</b> hours of software experience, roughly`, `<b>${b}</b> heartbeats (rough estimate)`, `<b>1</b> Stanford MSc, still under warranty`],
     status: ["[INFO] Preparing data migration to v6.0…", "[WARN] Reading glasses not found. Try your forehead.", "[INFO] Clearing cache: what was his name again?", "[OK] Football: still supported, knees permitting", "[INFO] Running regression tests on jokes from 1987…", "[WARN] Music is too loud. Reported to the young people."],
     footer: "No earlier versions were harmed in the making of this page."
   }
 };
+
+const JOKES = [
+  ["Why don't skeletons fight each other?", "They don't have the guts."],
+  ["What do you call a fake noodle?", "An impasta."],
+  ["Why did the scarecrow win an award?", "He was outstanding in his field."],
+  ["What do you call a fish with no eyes?", "A fsh."],
+  ["Why can't you trust stairs?", "They're always up to something."],
+  ["How do you organise a space party?", "You planet."],
+  ["What did the ocean say to the beach?", "Nothing, it just waved."],
+  ["Why did the coffee file a police report?", "It got mugged."],
+  ["What do you call a bear with no teeth?", "A gummy bear."],
+  ["Why don't eggs tell jokes?", "They'd crack each other up."],
+  ["What's brown and sticky?", "A stick."],
+  ["Why did the bicycle fall over?", "It was two-tired."],
+  ["What do you call cheese that isn't yours?", "Nacho cheese."],
+  ["How does a penguin build its house?", "Igloos it together."],
+  ["Why did the math book look sad?", "It had too many problems."],
+  ["What do you call a dog that does magic?", "A labracadabrador."],
+  ["Why do cows wear bells?", "Their horns don't work."],
+  ["What did one wall say to the other?", "I'll meet you at the corner."],
+  ["Why did the golfer bring two pairs of trousers?", "In case he got a hole in one."],
+  ["What's orange and sounds like a parrot?", "A carrot."],
+  ["Why couldn't the leopard play hide and seek?", "He was always spotted."],
+  ["What do you call a sleeping bull?", "A bulldozer."],
+  ["How do you make a tissue dance?", "Put a little boogie in it."],
+  ["Why don't programmers like nature?", "Too many bugs."],
+  ["Why do Java developers wear glasses?", "Because they don't C#."],
+  ["How many programmers does it take to change a light bulb?", "None. That's a hardware problem."],
+  ["Why was the computer cold?", "It left its Windows open."],
+  ["What's a computer's favourite snack?", "Microchips."],
+  ["Why did the developer go broke?", "He used up all his cache."],
+  ["What do you call a pension with no interest?", "Retirement planning for comedians."],
+  ["Why did the banker switch careers?", "He lost interest."],
+  ["What's the best way to watch a fishing tournament?", "Live stream."],
+  ["Why don't fish play basketball?", "They're afraid of the net."],
+  ["What did the trawler say to the cod?", "Long time no sea."],
+  ["Why did the radar operator get promoted?", "He was always on the lookout."],
+  ["What do you call a plane that's about to crash?", "An error plane."],
+  ["Why did the aeronautics student fail?", "His grades never took off."],
+  ["What do you call a boomerang that won't come back?", "A stick."],
+  ["Why do runners never get lost?", "They always follow the course."],
+  ["Why did the football coach go to the bank?", "To get his quarter back."],
+  ["Why was Cinderella bad at football?", "She kept running away from the ball."],
+  ["What do you call a man with a rubber toe?", "Roberto."],
+  ["I'm reading a book about anti-gravity.", "It's impossible to put down."],
+  ["I used to hate facial hair.", "But then it grew on me."],
+  ["I only know 25 letters of the alphabet.", "I don't know y."],
+  ["I'm on a seafood diet.", "I see food and I eat it."],
+  ["Did you hear about the restaurant on the moon?", "Great food, no atmosphere."],
+  ["What do you call a factory that makes okay products?", "A satisfactory."],
+  ["Why did the tomato blush?", "It saw the salad dressing."],
+  ["What do you call an angry carrot?", "A steamed veggie."],
+  ["How do you turn 60 without feeling old?", "Count in hexadecimal. You're only 3C."],
+  ["What did the 59-year-old say to the 60-year-old?", "Nothing, he was still in beta."],
+  ["Why don't 60-year-olds play hide and seek?", "Good luck finding anyone who'll look for them."],
+  ["What's the best thing about turning 60?", "No peer pressure."],
+  ["How do you know you're getting older?", "Your back goes out more than you do."],
+  ["Why did the old man fall in the well?", "He couldn't see that well."],
+  ["What do you call a nervous javelin thrower?", "Shakespeare."],
+  ["Why did the Viking cross the North Atlantic?", "Iceland was on his road map."],
+  ["What's Iceland's favourite music?", "Heavy metal and volcanic rock."],
+  ["Why is Iceland's weather so polite?", "It always gives you a chance to change it in five minutes."],
+  ["Why did the puffin cross the road?", "To prove he wasn't chicken."],
+  ["What do you call a geyser that tells jokes?", "Hot air."],
+  ["Why did the calendar feel nervous?", "Its days were numbered."],
+  ["What did the clock do when it was hungry?", "Went back four seconds."],
+  ["Why are countdowns so stressful?", "Every second counts."],
+  ["What do you call a dinosaur with an extensive vocabulary?", "A thesaurus."],
+  ["Why did the cookie go to the doctor?", "It felt crummy."],
+  ["What do you call a pig that does karate?", "A pork chop."],
+  ["Why don't oysters share their pearls?", "Because they're shellfish."],
+  ["What did the janitor say when he jumped out of the closet?", "Supplies!"],
+  ["How do you find Will Smith in the snow?", "Look for fresh prints."],
+  ["What did the grape say when it got stepped on?", "Nothing, it just let out a little wine."],
+  ["What do you call a belt made of watches?", "A waist of time."],
+  ["Why did the invisible man turn down the job offer?", "He couldn't see himself doing it."],
+  ["What do you call a lazy kangaroo?", "A pouch potato."],
+  ["Why did the stadium get hot after the game?", "All the fans left."],
+  ["What did the left eye say to the right eye?", "Between you and me, something smells."],
+  ["Why do bees have sticky hair?", "They use honeycombs."],
+  ["What do you call a can opener that doesn't work?", "A can't opener."],
+  ["Why did the cow go to outer space?", "To see the moooon."],
+  ["How do you throw a birthday party on Mars?", "You planet. Wait, we did this one. Memory upgrade pending."]
+];
 
 const lang = "en";
 let statusIdx = 0;
@@ -138,10 +226,25 @@ function tick() {
   document.getElementById("fill").style.width = p + "%";
   document.getElementById("track").setAttribute("aria-valuenow", Math.round(p));
   document.getElementById("pct").textContent = t.pct(p.toFixed(4));
-  const lived = Math.floor((now - BIRTH) / 864e5);
-  document.getElementById("facts").innerHTML = t.facts(fmt(lived), fmt(Math.floor((now - new Date(1992, 0, 1)) / 36e5 * 0.25)), fmt(Math.floor((now - BIRTH) / 6e4 * 70))).map(x => `<li>${x}</li>`).join("");
 }
 
+let jokeDay = -1;
+function showJoke() {
+  const now = new Date();
+  const day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5);
+  if (day === jokeDay) return;
+  jokeDay = day;
+  const [q, a] = JOKES[day % JOKES.length];
+  document.getElementById("joke-q").textContent = q;
+  document.getElementById("joke-a").textContent = a;
+  document.getElementById("joke-a").hidden = true;
+  document.getElementById("joke-btn").hidden = false;
+}
+document.getElementById("joke-btn").addEventListener("click", e => {
+  e.target.hidden = true; document.getElementById("joke-a").hidden = false;
+});
+showJoke();
+setInterval(showJoke, 60000);
 setInterval(tick, 1000);
 setInterval(() => { statusIdx = (statusIdx + 1) % T[lang].status.length; document.getElementById("status").textContent = T[lang].status[statusIdx]; }, 4000);
 render();
